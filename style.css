@@ -1,106 +1,186 @@
-/* --- AI VOICE CHATBOT ADDITIONS --- */
+/* ==========================================================================
+   1. CORE DESIGN SYSTEM (Original Primitive & Semantic Tokens)
+   ========================================================================== */
+:root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
 
-/* Floating Voice Assistant Button */
-.voice-fab {
-    position: fixed;
-    bottom: var(--space-32);
-    right: var(--space-32);
-    width: 64px;
-    height: 64px;
-    border-radius: var(--radius-full);
-    background-color: var(--civic-blue);
-    color: var(--color-white);
-    border: none;
-    box-shadow: var(--shadow-lg);
-    cursor: pointer;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-2xl);
-    transition: all var(--duration-normal) var(--ease-standard);
-    border: 2px solid rgba(255, 255, 255, 0.1);
+  /* Spacing & Sizing */
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Civic Brand Colors */
+  --civic-navy: #1a202c;
+  --civic-navy-light: #2d3748;
+  --civic-blue: #3182ce;
+  --civic-blue-hover: #2c5aa0;
+  --civic-error: var(--color-red-500);
+  
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Inter", sans-serif;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-4xl: 30px;
+
+  /* Animation */
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-.voice-fab:hover {
-    transform: scale(1.1);
-    background-color: var(--civic-blue-hover);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+/* ==========================================================================
+   2. BASE STYLES & LAYOUT
+   ========================================================================== */
+html { font-family: var(--font-family-base); background-color: var(--civic-navy); color: var(--color-gray-200); }
+body { margin: 0; padding: 0; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-16); }
+.hidden { display: none !important; }
+
+/* Header & Nav */
+.header { background-color: var(--civic-navy-light); border-bottom: 1px solid rgba(255,255,255,0.1); padding: var(--space-16) 0; position: sticky; top: 0; z-index: 100; }
+.navbar { display: flex; justify-content: space-between; align-items: center; }
+.navbar-brand h1 { color: var(--civic-blue); font-size: var(--font-size-2xl); margin: 0; }
+.navbar-menu { display: flex; gap: var(--space-12); }
+
+/* ==========================================================================
+   3. COMPONENTS (Cards, Forms, Buttons)
+   ========================================================================== */
+.btn { padding: var(--space-8) var(--space-16); border-radius: var(--radius-base); cursor: pointer; transition: all var(--duration-normal); border: none; font-weight: 500; }
+.btn--primary { background: var(--civic-blue); color: white; }
+.btn--outline { background: transparent; border: 1px solid var(--civic-blue); color: var(--civic-blue); }
+.btn--primary:hover { background: var(--civic-blue-hover); }
+
+.report-form { max-width: 800px; margin: 0 auto; background: var(--civic-navy-light); padding: var(--space-32); border-radius: var(--radius-lg); }
+.form-group { margin-bottom: var(--space-16); }
+.form-control { width: 100%; padding: var(--space-12); background: var(--civic-navy); border: 1px solid #4a5568; color: white; border-radius: var(--radius-base); box-sizing: border-box; }
+
+/* ==========================================================================
+   4. AI VOICE CHATBOT INTEGRATION (New Styles)
+   ========================================================================== */
+
+/* The Floating Action Button (FAB) */
+#chatbot-voice-btn {
+  position: fixed;
+  bottom: var(--space-32);
+  right: var(--space-32);
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-full);
+  background-color: var(--civic-blue);
+  color: var(--color-white);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  z-index: 1100; /* Stays above modals and headers */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  transition: all var(--duration-normal) var(--ease-standard);
 }
 
-/* Active Listening State */
-.voice-fab.is-listening {
-    background-color: var(--civic-error);
-    animation: voice-pulse 1.5s infinite var(--ease-standard);
+#chatbot-voice-btn:hover {
+  transform: scale(1.1) translateY(-5px);
+  background-color: var(--civic-blue-hover);
 }
 
+/* Active Listening State (Triggered by app.js) */
+#chatbot-voice-btn.is-listening {
+  background-color: var(--civic-error);
+  animation: voice-pulse 1.5s infinite var(--ease-standard);
+}
+
+/* Tooltip Label that appears on hover */
 .voice-fab-label {
-    position: absolute;
-    right: 80px;
-    background-color: var(--civic-navy-light);
-    color: var(--color-white);
-    padding: var(--space-8) var(--space-16);
-    border-radius: var(--radius-base);
-    font-size: var(--font-size-sm);
-    white-space: nowrap;
-    border: 1px solid var(--color-border);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--duration-fast) var(--ease-standard);
+  position: absolute;
+  right: 85px;
+  background-color: var(--civic-navy-light);
+  color: var(--color-white);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  border: 1px solid rgba(255,255,255,0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+  box-shadow: var(--shadow-lg);
 }
 
-.voice-fab:hover .voice-fab-label {
-    opacity: 1;
+#chatbot-voice-btn:hover .voice-fab-label {
+  opacity: 1;
 }
 
-/* Voice Pulse Animation */
+/* Pulse Animation Logic */
 @keyframes voice-pulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(245, 101, 101, 0.7);
-        transform: scale(1);
-    }
-    70% {
-        box-shadow: 0 0 0 20px rgba(245, 101, 101, 0);
-        transform: scale(1.05);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(245, 101, 101, 0);
-        transform: scale(1);
-    }
+  0% { box-shadow: 0 0 0 0 rgba(192, 21, 47, 0.6); transform: scale(1); }
+  70% { box-shadow: 0 0 0 20px rgba(192, 21, 47, 0); transform: scale(1.05); }
+  100% { box-shadow: 0 0 0 0 rgba(192, 21, 47, 0); transform: scale(1); }
 }
 
-/* Form Voice Hint Styling */
+/* AI Status Hint inside the Report Form */
 #voice-status-hint {
-    margin-top: var(--space-8);
-    padding: var(--space-8);
-    border-radius: var(--radius-sm);
-    background-color: rgba(49, 130, 206, 0.1);
-    font-size: var(--font-size-sm);
-    display: inline-block;
+  margin-top: var(--space-16);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background-color: rgba(49, 130, 206, 0.15);
+  border-left: 4px solid var(--civic-blue);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-200);
+  font-style: italic;
+  display: block;
 }
 
-/* Responsive Adjustments */
+/* Responsive Sync */
 @media (max-width: 768px) {
-    .voice-fab {
-        bottom: var(--space-20);
-        right: var(--space-20);
-        width: 56px;
-        height: 56px;
-        font-size: var(--font-size-xl);
-    }
-    
-    .voice-fab-label {
-        display: none; /* Hide label on mobile to save space */
-    }
+  #chatbot-voice-btn {
+    bottom: var(--space-24);
+    right: var(--space-24);
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+  .voice-fab-label { display: none; } /* Clean UI for mobile */
 }
 
-/* Light Mode Overrides for Voice Components */
+/* ==========================================================================
+   5. THEME OVERRIDES (Light Mode Support)
+   ========================================================================== */
+[data-color-scheme="light"] #chatbot-voice-btn {
+  background-color: #3182ce;
+}
+
 [data-color-scheme="light"] .voice-fab-label {
-    background-color: var(--color-white);
-    color: var(--color-text);
-    border-color: var(--civic-gray-dark);
+  background-color: white;
+  color: #1a202c;
+  border: 1px solid #e2e8f0;
 }
 
 [data-color-scheme="light"] #voice-status-hint {
-    background-color: rgba(49, 130, 206, 0.05);
+  background-color: #ebf8ff;
+  color: #2c5282;
 }
