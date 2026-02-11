@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicReport - Municipal Issue Reporting System</title>
+    <link rel="stylesheet" href="civic-website/style.css">
+    <style>
+        /* --- Chatbot Specific Styles --- */
+        .voice-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--color-primary, #007bff);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 9999;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .voice-fab:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-fab.is-listening {
+            background: #dc3545;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        .voice-fab-label {
+            position: absolute;
+            right: 80px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .voice-fab:hover .voice-fab-label {
+            opacity: 1;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <h1>🏛️ CivicReport</h1>
+                </div>
+                <div class="navbar-menu">
+                    <button class="btn btn--sm btn--outline nav-btn" data-view="dashboard">Dashboard</button>
+                    <button class="btn btn--sm btn--outline nav-btn" data-view="report">Report Issue</button>
+                    <button class="btn btn--sm btn--outline nav-btn" data-view="track">Track Issues</button>
+                    <button class="btn btn--sm btn--outline nav-btn" data-view="admin">Admin</button>
+                    <button class="theme-toggle btn btn--sm btn--outline" aria-label="Toggle dark mode">🌙</button>
+                </div>
+                <button class="mobile-menu-toggle btn btn--sm btn--outline">☰</button>
+            </nav>
+        </div>
+    </header>
+
+    <button id="chatbot-voice-btn" class="voice-fab" title="Voice Report Assistant">
+        <span class="voice-icon">🎙️</span>
+        <span class="voice-fab-label">AI Voice Reporter (Any Language)</span>
+    </button>
+
+    <main class="main-content">
+        <section id="dashboard-view" class="view active">
+            <div class="container">
+                <section class="hero">
+                    <div class="hero-content">
+                        <h2>Report Civic Issues in Your Community</h2>
+                        <p class="hero-subtitle">Help make your city better by reporting infrastructure problems, safety concerns, and maintenance issues. Now supporting <b>Voice AI reports</b> in any language!</p>
+                        <div class="hero-actions">
+                            <button class="btn btn--primary btn--lg cta-button" data-view="report">Manual Report</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="stats-section">
+                    <h3>System Overview</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" data-stat="totalIssues">1,247</div>
+                            <div class="stat-label">Total Issues</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" data-stat="openIssues">89</div>
+                            <div class="stat-label">Open Issues</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" data-stat="inProgress">34</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" data-stat="resolved">1,124</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="recent-issues">
+                    <h3>Recent Issues</h3>
+                    <div class="issues-feed" id="recent-issues-feed"></div>
+                </section>
+            </div>
+        </section>
+
+        <section id="report-view" class="view">
+            <div class="container">
+                <div class="report-header">
+                    <h2>Report a Civic Issue</h2>
+                    <p id="voice-status-hint" style="color: var(--color-primary); font-weight: bold;">Tip: Click the 🎙️ button to fill this form using your voice.</p>
+                </div>
+                
+                <form class="report-form" id="issue-report-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="issue-category">Issue Category *</label>
+                            <select class="form-control" id="issue-category" required>
+                                <option value="">Select a category...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="issue-priority">Priority Level</label>
+                            <select class="form-control" id="issue-priority">
+                                <option value="low">Low - Minor inconvenience</option>
+                                <option value="medium" selected>Medium - Moderate concern</option>
+                                <option value="high">High - Safety hazard</option>
+                                <option value="urgent">Urgent - Immediate danger</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="issue-title">Issue Title *</label>
+                        <input type="text" class="form-control" id="issue-title" placeholder="Brief description of the issue" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="issue-location">Location *</label>
+                        <input type="text" class="form-control" id="issue-location" placeholder="Street address or landmark" required>
+                        <button type="button" class="btn btn--sm btn--outline location-btn" id="get-location">📍 Use GPS Location</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="issue-description">Description *</label>
+                        <textarea class="form-control" id="issue-description" rows="4" placeholder="Provide detailed information about the issue..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Photos (Optional)</label>
+                        <div class="photo-upload-area" id="photo-upload">
+                            <div class="upload-placeholder">
+                                <div class="upload-icon">📷</div>
+                                <p>Drag photos here or click to browse</p>
+                                <input type="file" id="photo-input" multiple accept="image/*" hidden>
+                            </div>
+                            <div class="photo-preview" id="photo-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn--outline" data-view="dashboard">Cancel</button>
+                        <button type="submit" class="btn btn--primary" id="submit-report">
+                            <span class="submit-text">Submit Report</span>
+                            <span class="submit-loading hidden">Submitting...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="track-view" class="view">...</section>
+        <section id="admin-view" class="view">...</section>
+    </main>
+
+    <div class="modal hidden" id="issue-modal">...</div>
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 CivicReport Municipal System. AI-Powered Engagement.</p>
+        </div>
+    </footer>
+
+    <script src="civic-website/app.js"></script>
+</body>
+</html>

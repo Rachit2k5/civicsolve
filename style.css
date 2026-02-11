@@ -1,0 +1,106 @@
+/* --- AI VOICE CHATBOT ADDITIONS --- */
+
+/* Floating Voice Assistant Button */
+.voice-fab {
+    position: fixed;
+    bottom: var(--space-32);
+    right: var(--space-32);
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-full);
+    background-color: var(--civic-blue);
+    color: var(--color-white);
+    border: none;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-2xl);
+    transition: all var(--duration-normal) var(--ease-standard);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.voice-fab:hover {
+    transform: scale(1.1);
+    background-color: var(--civic-blue-hover);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+/* Active Listening State */
+.voice-fab.is-listening {
+    background-color: var(--civic-error);
+    animation: voice-pulse 1.5s infinite var(--ease-standard);
+}
+
+.voice-fab-label {
+    position: absolute;
+    right: 80px;
+    background-color: var(--civic-navy-light);
+    color: var(--color-white);
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    border: 1px solid var(--color-border);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.voice-fab:hover .voice-fab-label {
+    opacity: 1;
+}
+
+/* Voice Pulse Animation */
+@keyframes voice-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(245, 101, 101, 0.7);
+        transform: scale(1);
+    }
+    70% {
+        box-shadow: 0 0 0 20px rgba(245, 101, 101, 0);
+        transform: scale(1.05);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(245, 101, 101, 0);
+        transform: scale(1);
+    }
+}
+
+/* Form Voice Hint Styling */
+#voice-status-hint {
+    margin-top: var(--space-8);
+    padding: var(--space-8);
+    border-radius: var(--radius-sm);
+    background-color: rgba(49, 130, 206, 0.1);
+    font-size: var(--font-size-sm);
+    display: inline-block;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .voice-fab {
+        bottom: var(--space-20);
+        right: var(--space-20);
+        width: 56px;
+        height: 56px;
+        font-size: var(--font-size-xl);
+    }
+    
+    .voice-fab-label {
+        display: none; /* Hide label on mobile to save space */
+    }
+}
+
+/* Light Mode Overrides for Voice Components */
+[data-color-scheme="light"] .voice-fab-label {
+    background-color: var(--color-white);
+    color: var(--color-text);
+    border-color: var(--civic-gray-dark);
+}
+
+[data-color-scheme="light"] #voice-status-hint {
+    background-color: rgba(49, 130, 206, 0.05);
+}
