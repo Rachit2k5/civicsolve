@@ -1,267 +1,193 @@
-// Civic Reporting System JavaScript with Integrated AI Voice Chatbot
-class CivicReportApp {
+class CivicReporter {
     constructor() {
-        this.currentView = 'dashboard';
-        this.issues = [];
-        this.categories = [];
-        this.departments = [];
-        this.dashboardStats = {};
-        
-        // --- Chatbot & Voice State ---
-        this.isListening = false;
+        this.reports = JSON.parse(localStorage.getItem('civicReports')) || [];
+        this.currentUserId = 'user1'; // Simulate user
         this.recognition = null;
-        
         this.init();
     }
 
     init() {
-        this.loadSampleData();
-        this.setupEventListeners();
-        this.setupTheme();
-        this.renderCurrentView();
-        this.populateCategories();
-        this.initVoiceRecognition(); // Initialize Speech Engine
-        this.showToast('Welcome to CivicReport!', 'info');
+        this.updateStats();
+        this.renderUserReports();
+        this.renderAllReports();
+        this.initChatbot();
+        // Simulate live updates every 10s
+        setInterval(() => this.simulateLiveUpdates(), 10000);
     }
 
-    // Initialize Web Speech API
-    initVoiceRecognition() {
-        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (window.SpeechRecognition) {
-            this.recognition = new SpeechRecognition();
+    initChatbot() {
+        const input = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const speechBtn = document.getElementById('speech-btn');
+        const messages = document.getElementById('chatbot-messages');
+
+        // Speech Recognition
+        if ('webkitSpeechRecognition' in window) {
+            this.recognition = new webkitSpeechRecognition();
             this.recognition.continuous = false;
             this.recognition.interimResults = false;
-            // Supports any language based on browser/system settings
-            this.recognition.lang = navigator.language || 'en-US'; 
+            this.recognition.lang = 'en-IN';
+            speechBtn.disabled = false;
 
             this.recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
-                this.processVoiceReport(transcript);
+                input.value = transcript;
+                this.processMessage(transcript);
             };
 
-            this.recognition.onend = () => {
-                this.isListening = false;
-                this.updateChatbotUI();
+            this.recognition.onstart = () => speechBtn.classList.add('listening');
+            this.recognition.onend = () => speechBtn.classList.remove('listening');
+
+            speechBtn.onclick = () => {
+                if (this.recognition) this.recognition.start();
             };
-
-            this.recognition.onerror = (err) => {
-                console.error('Speech Error:', err);
-                this.isListening = false;
-                this.updateChatbotUI();
-                this.showToast('Voice recognition failed. Try again.', 'error');
-            };
-        }
-    }
-
-    toggleVoiceAssistant() {
-        if (!this.recognition) {
-            this.showToast('Voice recognition not supported in this browser.', 'error');
-            return;
-        }
-
-        if (this.isListening) {
-            this.recognition.stop();
         } else {
-            // Switch to report view so user sees the form being filled
-            this.navigateToView('report'); 
-            try {
-                this.recognition.start();
-                this.isListening = true;
-                this.showToast('Listening... Speak now in any language.', 'info');
-            } catch (e) {
-                console.error("Recognition start error:", e);
-            }
-        }
-        this.updateChatbotUI();
-    }
-
-    updateChatbotUI() {
-        const botBtn = document.getElementById('chatbot-voice-btn');
-        if (botBtn) {
-            // This class triggers the red pulse in your style.css
-            if (this.isListening) {
-                botBtn.classList.add('is-listening');
-            } else {
-                botBtn.classList.remove('is-listening');
-            }
-        }
-    }
-
-    processVoiceReport(text) {
-        this.showToast('AI Analyzing your report...', 'info');
-        
-        // AI Logic: Analyze text for Category and Priority
-        const analysis = this.analyzeTextAI(text);
-        
-        // Automatically fill the form fields
-        const titleInput = document.getElementById('issue-title');
-        const descInput = document.getElementById('issue-description');
-        const priorityInput = document.getElementById('issue-priority');
-        const categoryInput = document.getElementById('issue-category');
-
-        if (titleInput) titleInput.value = text.split(' ').slice(0, 6).join(' ') + '...';
-        if (descInput) descInput.value = `[Voice Report]: ${text}`;
-        if (priorityInput) priorityInput.value = analysis.priority;
-        if (categoryInput) categoryInput.value = analysis.category;
-
-        // Visual feedback
-        this.showToast('Form pre-filled by Voice AI!', 'success');
-    }
-
-    analyzeTextAI(text) {
-        const input = text.toLowerCase();
-        let result = { priority: 'medium', category: 'other' };
-
-        // Priority Logic (Keywords)
-        if (input.match(/(danger|emergency|urgent|accident|hazard|death|hurt|blocking|fire)/)) {
-            result.priority = 'high';
-        } else if (input.match(/(low|minor|aesthetic|slow|dirty)/)) {
-            result.priority = 'low';
+            speechBtn.style.display = 'none';
         }
 
-        // Category Logic (Keywords)
-        if (input.match(/(light|dark|bulb|lamp|electricity)/)) result.category = 'lighting';
-        else if (input.match(/(road|hole|pothole|street|pavement|crack)/)) result.category = 'roads';
-        else if (input.match(/(trash|garbage|waste|smell|bin|litter)/)) result.category = 'waste';
-        else if (input.match(/(water|leak|pipe|flood|sewer|drain)/)) result.category = 'water';
-        else if (input.match(/(park|tree|grass|bench|playground)/)) result.category = 'parks';
+        sendBtn.onclick = () => this.processMessage(input.value);
+        input.onkeypress = (e) => { if (e.key === 'Enter') this.processMessage(input.value); };
 
-        return result;
+        // Welcome message
+        this.addBotMessage('Hi! Describe your civic issue (e.g., "pothole near school") and I\'ll create a report with live tracking.');
     }
 
-    // --- Core Application Logic (Synchronized with original) ---
+    processMessage(text) {
+        if (!text.trim()) return;
+        const input = document.getElementById('chat-input');
+        this.addUserMessage(text);
+        input.value = '';
 
-    loadSampleData() {
-        const sampleData = {
-            "sampleIssues": [
-                {
-                    "id": "ISS-2025-001",
-                    "title": "Large pothole on Main Street",
-                    "category": "roads",
-                    "description": "Deep pothole causing vehicle damage.",
-                    "location": { "address": "123 Main St", "coordinates": {"lat": 40.7, "lng": -74.0} },
-                    "status": "in_progress",
-                    "priority": "high",
-                    "submittedBy": "Sarah J.",
-                    "submittedAt": new Date().toISOString(),
-                    "updates": []
-                }
-            ],
-            "categories": [
-                {"id": "roads", "name": "Roads & Streets", "icon": "🛣️"},
-                {"id": "lighting", "name": "Street Lighting", "icon": "💡"},
-                {"id": "waste", "name": "Waste Management", "icon": "🗑️"},
-                {"id": "water", "name": "Water & Sewer", "icon": "💧"},
-                {"id": "parks", "name": "Parks & Recreation", "icon": "🌳"},
-                {"id": "other", "name": "Other", "icon": "📝"}
-            ]
-        };
-
-        this.issues = this.getFromStorage('civicIssues') || sampleData.sampleIssues;
-        this.categories = sampleData.categories;
-        this.saveToStorage('civicIssues', this.issues);
-    }
-
-    setupEventListeners() {
-        document.addEventListener('click', (e) => {
-            // Voice Chatbot Toggle
-            if (e.target.closest('#chatbot-voice-btn')) {
-                this.toggleVoiceAssistant();
-                return;
-            }
-
-            // Navigation
-            if (e.target.hasAttribute('data-view')) {
-                const view = e.target.getAttribute('data-view');
-                this.navigateToView(view);
-                return;
-            }
-
-            // Theme Toggle
-            if (e.target.classList.contains('theme-toggle')) {
-                this.toggleTheme();
-                return;
-            }
-        });
-
-        // Form Submission
-        const reportForm = document.getElementById('issue-report-form');
-        if (reportForm) {
-            reportForm.addEventListener('submit', this.handleReportSubmit.bind(this));
-        }
-    }
-
-    navigateToView(viewName) {
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        const target = document.getElementById(`${viewName}-view`);
-        if (target) {
-            target.classList.add('active');
-            this.currentView = viewName;
-            this.renderCurrentView();
-        }
-    }
-
-    renderCurrentView() {
-        if (this.currentView === 'dashboard') this.renderDashboard();
-    }
-
-    renderDashboard() {
-        const feed = document.getElementById('recent-issues-feed');
-        if (feed) {
-            feed.innerHTML = this.issues.slice(0, 3).map(i => `
-                <div class="issue-card">
-                    <h4 class="issue-title">${i.title}</h4>
-                    <span class="status-badge status-badge--${i.status}">${i.status}</span>
-                </div>
-            `).join('');
-        }
-    }
-
-    handleReportSubmit(e) {
-        e.preventDefault();
-        const newIssue = {
-            id: `ISS-${Date.now()}`,
-            title: document.getElementById('issue-title').value,
-            category: document.getElementById('issue-category').value,
-            description: document.getElementById('issue-description').value,
+        // Analyze and assign category (simple keyword matching)
+        const category = this.analyzeCategory(text);
+        const report = {
+            id: Date.now(),
+            description: text,
+            category,
             status: 'submitted',
-            priority: document.getElementById('issue-priority').value,
-            submittedAt: new Date().toISOString()
+            userId: this.currentUserId,
+            timestamp: new Date().toLocaleString(),
+            trackId: 'TRK' + Math.random().toString(36).substr(2, 6).toUpperCase()
         };
+        this.reports.unshift(report);
+        this.saveReports();
+        this.updateStats();
+        this.renderUserReports();
+        this.renderAllReports();
 
-        this.issues.unshift(newIssue);
-        this.saveToStorage('civicIssues', this.issues);
-        this.showToast('Issue Submitted Successfully!', 'success');
-        e.target.reset();
-        this.navigateToView('dashboard');
+        this.addBotMessage(`✅ Report created! Category: ${category}. Track ID: ${report.trackId} (Status: ${report.status}). Check "My Reports" for live updates.`);
     }
 
-    populateCategories() {
-        const select = document.getElementById('issue-category');
-        if (select) {
-            select.innerHTML = '<option value="">Select Category...</option>' +
-                this.categories.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+    analyzeCategory(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes('road') || lower.includes('pothole') || lower.includes('traffic')) return 'Roads';
+        if (lower.includes('water') || lower.includes('leak') || lower.includes('sewer')) return 'Water Supply';
+        if (lower.includes('light') || lower.includes('streetlight') || lower.includes('electric')) return 'Electricity';
+        if (lower.includes('garbage') || lower.includes('waste') || lower.includes('trash')) return 'Waste Management';
+        if (lower.includes('park') || lower.includes('playground')) return 'Parks';
+        return 'Others';
+    }
+
+    addUserMessage(text) {
+        const messages = document.getElementById('chatbot-messages');
+        const div = document.createElement('div');
+        div.className = 'message user-message';
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    addBotMessage(text) {
+        const messages = document.getElementById('chatbot-messages');
+        const div = document.createElement('div');
+        div.className = 'message bot-message';
+        div.innerHTML = text.replace(/\n/g, '<br>');
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    updateStats() {
+        const userReports = this.reports.filter(r => r.userId === this.currentUserId);
+        const total = this.reports.length;
+        const resolved = this.reports.filter(r => r.status === 'resolved').length;
+        const pending = this.reports.filter(r => r.status === 'submitted').length;
+        const progress = this.reports.filter(r => r.status === 'in-progress').length;
+
+        document.getElementById('total-issues').textContent = total;
+        document.getElementById('resolved').textContent = resolved;
+        document.getElementById('pending').textContent = pending;
+        document.getElementById('in-progress').textContent = progress;
+
+        // Admin stats
+        document.getElementById('admin-total').textContent = total;
+        document.getElementById('admin-submitted').textContent = pending;
+        document.getElementById('admin-progress').textContent = progress;
+        document.getElementById('admin-resolved').textContent = resolved;
+    }
+
+    renderUserReports() {
+        const container = document.getElementById('user-reports-list');
+        const userReports = this.reports.filter(r => r.userId === this.currentUserId);
+        container.innerHTML = userReports.map(r => `
+            <div class="report-item">
+                <div>
+                    <strong>${r.description}</strong><br>
+                    <small>Track: ${r.trackId} | Category: ${r.category} | ${r.timestamp}</small>
+                </div>
+                <span class="status ${r.status}">${r.status.toUpperCase()}</span>
+            </div>
+        `).join('');
+    }
+
+    renderAllReports() {
+        const container = document.getElementById('all-reports-list');
+        const reportsHtml = this.reports.map(r => `
+            <div class="report-item">
+                <div>
+                    <strong>${r.description}</strong><br>
+                    <small>User: ${r.userId} | Track: ${r.trackId} | ${r.category} | ${r.timestamp}</small>
+                </div>
+                <div>
+                    <span class="status ${r.status}">${r.status.toUpperCase()}</span>
+                    <div class="admin-actions">
+                        <button class="btn-progress" onclick="app.updateStatus(${r.id}, 'in-progress')">In Progress</button>
+                        <button class="btn-resolve" onclick="app.updateStatus(${r.id}, 'resolved')">Resolve</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        container.innerHTML = reportsHtml || '<p>No reports yet.</p>';
+    }
+
+    updateStatus(id, status) {
+        const report = this.reports.find(r => r.id === id);
+        if (report) {
+            report.status = status;
+            this.saveReports();
+            this.updateStats();
+            this.renderUserReports();
+            this.renderAllReports();
         }
     }
 
-    // --- Utility Methods ---
-    showToast(msg, type) {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const toast = document.createElement('div');
-        toast.className = `toast toast--${type} show`;
-        toast.innerText = msg;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
+    saveReports() {
+        localStorage.setItem('civicReports', JSON.stringify(this.reports));
     }
 
-    saveToStorage(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
-    getFromStorage(key) { return JSON.parse(localStorage.getItem(key)); }
-    setupTheme() { /* Existing theme logic */ }
-    toggleTheme() { /* Existing theme logic */ }
+    simulateLiveUpdates() {
+        // Randomly update some reports for demo (in real app, use WebSockets/server)
+        const progressReports = this.reports.filter(r => r.status === 'submitted' && Math.random() > 0.7);
+        progressReports.forEach(r => {
+            if (r.status === 'submitted') r.status = 'in-progress';
+            else if (r.status === 'in-progress' && Math.random() > 0.5) r.status = 'resolved';
+        });
+        if (progressReports.length) {
+            this.saveReports();
+            this.updateStats();
+            this.renderUserReports();
+            this.renderAllReports();
+        }
+    }
 }
 
-// Initialize App
-document.addEventListener('DOMContentLoaded', () => {
-    window.app = new CivicReportApp();
-});
+const app = new CivicReporter();

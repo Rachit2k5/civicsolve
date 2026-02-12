@@ -3,124 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CivicReport - Municipal Issue Reporting System</title>
+    <title>Civic Issue Reporting System</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body data-color-scheme="dark">
-    <header class="header">
-        <div class="container">
-            <nav class="navbar">
-                <div class="navbar-brand">
-                    <h1>🏛️ CivicReport</h1>
-                </div>
-                <div class="navbar-menu">
-                    <button class="btn btn--sm btn--outline nav-btn" data-view="dashboard">Dashboard</button>
-                    <button class="btn btn--sm btn--outline nav-btn" data-view="report">Report Issue</button>
-                    <button class="btn btn--sm btn--outline nav-btn" data-view="track">Track Issues</button>
-                    <button class="theme-toggle btn btn--sm btn--outline">🌙</button>
-                </div>
-            </nav>
+<body>
+    <div class="container">
+        <header>
+            <h1>Civic Issue Reporting System</h1>
+            <p>Help improve your community by reporting civic issues. Our platform enables citizens to report problems and track their resolution in real-time.</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="total-issues">0</h3>
+                <p>Total Issues</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="resolved">0</h3>
+                <p>Resolved</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="pending">0</h3>
+                <p>Pending</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="in-progress">0</h3>
+                <p>In Progress</p>
+            </div>
         </div>
-    </header>
 
-    <button id="chatbot-voice-btn" class="voice-fab" title="AI Voice Reporter">
-        <span class="voice-icon">🎙️</span>
-        <span class="voice-fab-label">Speak Report (Any Language)</span>
-    </button>
-
-    <main class="main-content">
-        <section id="dashboard-view" class="view active">
-            <div class="container">
-                <section class="hero">
-                    <div class="hero-content">
-                        <h2>Better Cities through Voice AI</h2>
-                        <p class="hero-subtitle">Report infrastructure issues instantly. Just click the 🎙️ button and describe the problem in your native language.</p>
-                        <button class="btn btn--primary btn--lg cta-button" data-view="report">Manual Report</button>
-                    </div>
-                </section>
-
-                <section class="stats-section">
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-number">1,247</div>
-                            <div class="stat-label">Total Issues</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-number">1,124</div>
-                            <div class="stat-label">Resolved</div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="recent-issues">
-                    <h3>Recent Community Updates</h3>
-                    <div class="issues-feed" id="recent-issues-feed">
-                        </div>
-                </section>
-            </div>
-        </section>
-
-        <section id="report-view" class="view">
-            <div class="container">
-                <div class="report-header">
-                    <h2>Submit a New Report</h2>
-                    <div id="voice-status-hint">
-                        ✨ <strong>AI Assistant Active:</strong> You can use the floating microphone to fill this form automatically.
+        <div class="main-content">
+            <section class="report-section">
+                <h2>Report an Issue</h2>
+                <p>Help us improve your community by reporting civic issues.</p>
+                <!-- AI Chatbot integrated here for reporting -->
+                <div id="chatbot-container">
+                    <div id="chatbot-messages"></div>
+                    <div class="chat-input-area">
+                        <button id="speech-btn" title="Speak to report">🎤</button>
+                        <input type="text" id="chat-input" placeholder="Describe the issue (e.g., 'pothole on main road')...">
+                        <button id="send-btn">Send</button>
                     </div>
                 </div>
-                
-                <form class="report-form" id="issue-report-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label" for="issue-category">Issue Category *</label>
-                            <select class="form-control" id="issue-category" required>
-                                <option value="">Select Category...</option>
-                                </select>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label" for="issue-priority">Priority Level</label>
-                            <select class="form-control" id="issue-priority">
-                                <option value="low">Low - Minor</option>
-                                <option value="medium" selected>Medium - Normal</option>
-                                <option value="high">High - Safety Hazard</option>
-                            </select>
-                        </div>
+            </section>
+
+            <section class="user-reports">
+                <h2>My Reports</h2>
+                <p>Track the status of your submitted issues.</p>
+                <div id="user-reports-list"></div>
+            </section>
+
+            <section class="admin-dashboard">
+                <h2>Admin Dashboard</h2>
+                <p>Manage and update reported issues.</p>
+                <div class="admin-stats">
+                    <div class="stat-card small">
+                        <h3 id="admin-total">0</h3>
+                        <p>Total Reports</p>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="issue-title">Issue Title *</label>
-                        <input type="text" class="form-control" id="issue-title" placeholder="e.g., Pothole on Main St" required>
+                    <div class="stat-card small">
+                        <h3 id="admin-submitted">0</h3>
+                        <p>Submitted</p>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="issue-description">Detailed Description *</label>
-                        <textarea class="form-control" id="issue-description" rows="4" placeholder="Describe the problem in detail..." required></textarea>
+                    <div class="stat-card small">
+                        <h3 id="admin-progress">0</h3>
+                        <p>In Progress</p>
                     </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn btn--outline" data-view="dashboard">Cancel</button>
-                        <button type="submit" class="btn btn--primary" id="submit-report">Submit Issue</button>
+                    <div class="stat-card small">
+                        <h3 id="admin-resolved">0</h3>
+                        <p>Resolved</p>
                     </div>
-                </form>
-            </div>
-        </section>
+                </div>
+                <div id="all-reports-list"></div>
+            </section>
+        </div>
+    </div>
 
-        <section id="track-view" class="view">
-            <div class="container">
-                <h2>Track Your Reports</h2>
-                <div class="issues-list" id="issues-list">
-                    </div>
-            </div>
-        </section>
-    </main>
-
-    <div class="toast-container" id="toast-container"></div>
-
-    <footer class="footer">
-        <p>&copy; 2026 CivicReport. Empowering Citizens via AI.</p>
-    </footer>
-
+    <!-- AI Chatbot UI (embedded in report section) -->
     <script src="app.js"></script>
 </body>
 </html>
